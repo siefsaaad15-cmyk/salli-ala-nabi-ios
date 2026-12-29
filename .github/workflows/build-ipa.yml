@@ -1,0 +1,52 @@
+name: Build unsigned IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate icon and project
+        run: |
+          mkdir -p SalliAlaNabi/Assets.xcassets/AppIcon.appiconset
+          base64 -d icon.b64 > SalliAlaNabi/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+          cat > SalliAlaNabi/Assets.xcassets/AppIcon.appiconset/Contents.json <<'JSON'
+          {"images":[{"filename":"icon-1024.png","idiom":"iphone","scale":"1x","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
+          JSON
+          cat > SalliAlaNabi/Assets.xcassets/Contents.json <<'JSON'
+          {"info":{"author":"xcode","version":1}}
+          JSON
+          xcodegen generate
+      - name: Build unsigned app
+        run: |
+          xcodebuild -project SalliAlaNabi.xcodeproj -scheme SalliAlaNabi \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package IPA
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          echo "APP=$APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry SalliAlaNabi.ipa Payload
+          ls -lh SalliAlaNabi.ipa
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SalliAlaNabi-ipa
+          path: SalliAlaNabi.ipa
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: "صلّي على النبي v1.0"
+          body: "IPA غير موقّع — وقّعه بـ ESign بشهادتك ثم ثبّته."
+          files: SalliAlaNabi.ipa

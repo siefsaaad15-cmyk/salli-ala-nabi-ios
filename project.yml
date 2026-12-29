@@ -1,0 +1,32 @@
+name: SalliAlaNabi
+options:
+  bundleIdPrefix: com.sief
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  SalliAlaNabi:
+    type: application
+    platform: iOS
+    sources:
+      - SalliAlaNabi
+    entitlements:
+      path: SalliAlaNabi/SalliAlaNabi.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+    info:
+      path: SalliAlaNabi/Info.plist
+      properties:
+        CFBundleDisplayName: "صلّي على النبي"
+        UILaunchStoryboardName: ""
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sief.sallialanabi
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
